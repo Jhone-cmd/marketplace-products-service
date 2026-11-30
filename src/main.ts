@@ -20,8 +20,8 @@ async function bootstrap() {
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('Users Service')
-    .setDescription('Microserviço de usuários e autenticação do marketplace')
+    .setTitle('Products Service')
+    .setDescription('Microserviço de produtos e autenticação do marketplace')
     .setVersion('1.0')
     .addBearerAuth()
     .build();

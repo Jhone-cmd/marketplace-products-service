@@ -1,0 +1,21 @@
+services:
+  postgres:
+    container_name: products-db
+    image: bitnami/postgresql:latest
+    ports:
+      - "5431:5432"
+    environment:
+      POSTGRES_USER: docker
+      POSTGRES_PASSWORD: docker
+      POSTGRES_DB: products_db
+    volumes:
+      - products_db_data:/bitnami/postgresql
+    networks:
+      - products-network
+
+volumes:
+  products_db_data:
+
+networks:
+  products-network:
+    driver: bridge
