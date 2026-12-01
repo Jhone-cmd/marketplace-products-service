@@ -11,6 +11,7 @@ import type { Request } from 'express';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { Product } from './entities/product.entity.js';
 import { ProductsService } from './products.service.js';
+import { Public } from '../auth/decorators/public.decorator.js';
 
 
 @Controller('products')
