@@ -5,6 +5,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { getDatabaseConfig } from './config/database.config.js';
 import { ProductsModule } from './products/products.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [ConfigModule.forRoot({
@@ -16,6 +17,7 @@ import { ProductsModule } from './products/products.module.js';
     useFactory: (configService: ConfigService) => getDatabaseConfig(configService),
   }),
   ProductsModule,
+  AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
