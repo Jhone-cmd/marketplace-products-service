@@ -1,35 +1,38 @@
 import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { JwtAuthGuard } from './jwt-auth.guard';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { JwtAuthGuard } from './jwt-auth.guard.js';
+
 
 describe('JwtAuthGuard', () => {
   let guard: JwtAuthGuard;
-  let reflector: jest.Mocked<Reflector>;
-
-  beforeEach(() => {
-    reflector = {
-      getAllAndOverride: jest.fn(),
-    } as unknown as jest.Mocked<Reflector>;
-
-    guard = new JwtAuthGuard(reflector);
-  });
+  let reflector: { getAllAndOverride: ReturnType<typeof vi.fn> };
+  let context: ExecutionContext;
 
   const createMockExecutionContext = (): ExecutionContext =>
     ({
-      getHandler: jest.fn(),
-      getClass: jest.fn(),
-      switchToHttp: jest.fn(),
-      getArgs: jest.fn(),
-      getArgByIndex: jest.fn(),
-      switchToRpc: jest.fn(),
-      switchToWs: jest.fn(),
-      getType: jest.fn(),
+      getHandler: vi.fn(() => 'handler'),
+      getClass: vi.fn(() => 'class'),
+      switchToHttp: vi.fn(),
+      getArgs: vi.fn(),
+      getArgByIndex: vi.fn(),
+      switchToRpc: vi.fn(),
+      switchToWs: vi.fn(),
+      getType: vi.fn(),
     }) as unknown as ExecutionContext;
+
+  beforeEach(() => {
+    reflector = {
+      getAllAndOverride: vi.fn(),
+    };
+
+    guard = new JwtAuthGuard(reflector as unknown as Reflector);
+    context = createMockExecutionContext();
+  });
 
   describe('canActivate', () => {
     it('should return true when route is marked as public', () => {
       reflector.getAllAndOverride.mockReturnValue(true);
-      const context = createMockExecutionContext();
 
       const result = guard.canActivate(context);
 
@@ -40,36 +43,22 @@ describe('JwtAuthGuard', () => {
       ]);
     });
 
-    it('should call super.canActivate when route is not public', () => {
-      reflector.getAllAndOverride.mockReturnValue(false);
-      const context = createMockExecutionContext();
+    it.each([false, undefined])(
+      'should call super.canActivate when isPublic metadata is %s',
+      (metadataValue) => {
+        reflector.getAllAndOverride.mockReturnValue(metadataValue);
 
-      const superCanActivate = jest
-        .spyOn(Object.getPrototypeOf(JwtAuthGuard.prototype), 'canActivate')
-        .mockReturnValue(true);
+        const superCanActivate = vi
+          .spyOn(Object.getPrototypeOf(JwtAuthGuard.prototype), 'canActivate')
+          .mockReturnValue(true);
 
-      const result = guard.canActivate(context);
+        const result = guard.canActivate(context);
 
-      expect(result).toBe(true);
-      expect(superCanActivate).toHaveBeenCalledWith(context);
+        expect(result).toBe(true);
+        expect(superCanActivate).toHaveBeenCalledWith(context);
 
-      superCanActivate.mockRestore();
-    });
-
-    it('should call super.canActivate when isPublic metadata is undefined', () => {
-      reflector.getAllAndOverride.mockReturnValue(undefined);
-      const context = createMockExecutionContext();
-
-      const superCanActivate = jest
-        .spyOn(Object.getPrototypeOf(JwtAuthGuard.prototype), 'canActivate')
-        .mockReturnValue(true);
-
-      const result = guard.canActivate(context);
-
-      expect(result).toBe(true);
-      expect(superCanActivate).toHaveBeenCalledWith(context);
-
-      superCanActivate.mockRestore();
-    });
+        superCanActivate.mockRestore();
+      },
+    );
   });
 });
